@@ -167,23 +167,30 @@ for selector, minimum in ((".download-foot", 12), (".download-copy", 12),
     if not sizes or min(sizes) < minimum:
         fail(f"styles.css: essential disclosure text for {selector} is below {minimum}px")
 
-release_match = re.search(r'const releaseBase = "([^"]+)";', site_js)
-if not release_match:
-    fail("site.js: public release base URL is missing")
-release_base = release_match.group(1)
-release_downloads = release_base.rsplit("/download/", 1)[0] + "/download/"
-download_names: set[str] = set()
+release_bases = re.findall(
+    r'"(https://github\.com/deepak-c04/verci-website/releases/download/[^"]+/)"',
+    site_js,
+)
+if not release_bases:
+    fail("site.js: public release base URLs are missing")
+release_download_roots = {
+    base.rsplit("/download/", 1)[0] + "/download/" for base in release_bases
+}
+download_assets: set[tuple[str, str]] = set()
 for filename, audit in audits.items():
     for destination in audit.anchor_links:
-        if not destination.startswith(release_downloads):
+        release_base = next((base for base in release_bases if destination.startswith(base)), None)
+        if release_base is None and not any(
+            destination.startswith(root) for root in release_download_roots
+        ):
             continue
-        if not destination.startswith(release_base):
-            fail(f"{filename}: {destination} does not use the release in site.js ({release_base})")
-        download_names.add(unquote(destination[len(release_base):]))
-if not download_names:
+        if release_base is None:
+            fail(f"{filename}: {destination} does not use a release base in site.js")
+        download_assets.add((release_base, unquote(destination[len(release_base):])))
+if not download_assets:
     fail("index.html: no release downloads found to validate")
 
-for name in sorted(download_names):
+for release_base, name in sorted(download_assets):
     url = release_base + quote(name)
     request = Request(url, method="HEAD", headers={"User-Agent": "Aurafy-Pages-validation"})
     try:
@@ -193,4 +200,4 @@ for name in sorted(download_names):
     except (HTTPError, URLError, TimeoutError) as error:
         fail(f"Could not verify release asset {name}: {error}")
 
-print(f"Validated {len(audits)} pages, {len(download_names)} release assets, IDs, ARIA references, links, CSP, and Auto Sync platform copy.")
+print(f"Validated {len(audits)} pages, {len(download_assets)} release assets, IDs, ARIA references, links, CSP, and Auto Sync platform copy.")
