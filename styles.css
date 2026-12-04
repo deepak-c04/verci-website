@@ -357,13 +357,14 @@ h1, h2, h3, p { margin-top: 0; }
 .closing-shape { position: absolute; z-index: -1; right: 9%; top: -47px; color: rgba(143,166,82,.14); font-size: 330px; line-height: 1; animation: turn 90s linear infinite; }
 .closing-cta .button { min-width: 200px; }
 .closing-small { margin: 14px 0 0; color: #727a74; font-size: 9px; }
-.site-footer { min-height: 94px; padding: 20px max(48px, calc((100% - 1420px) / 2)); display: flex; align-items: center; gap: 22px; color: #f5f4ed; background: #111616; }
+.site-footer { min-height: 94px; padding: 20px max(48px, calc((100% - 1420px) / 2)); display: flex; flex-wrap: wrap; align-items: center; gap: 22px; color: #f5f4ed; background: #111616; }
 .footer-brand { font-size: 19px; }
 .footer-brand .brand-mark { width: 27px; height: 27px; }
 .site-footer > p { margin: 0 auto 0 0; color: rgba(245,244,237,.45); font-family: Georgia, serif; font-size: 11px; font-style: italic; }
 .footer-links { display: flex; gap: 21px; color: rgba(245,244,237,.58); font-size: 9px; }
 .footer-status { display: inline-flex; align-items: center; gap: 7px; margin-left: 15px; color: rgba(245,244,237,.48); font-size: 8px; text-transform: uppercase; letter-spacing: .1em; }
 .footer-status i { width: 5px; height: 5px; }
+.footer-legal { order: 4; flex-basis: 100%; margin: 0; color: rgba(245,245,247,.55); font-size: 12px; line-height: 1.5; }
 
 .privacy-page { min-height: 100vh; color: #fbf9ff; background: #171227; }
 .privacy-page .site-header { border-bottom: 1px solid rgba(255,255,255,.12); }

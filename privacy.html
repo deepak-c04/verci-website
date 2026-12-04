@@ -26,7 +26,7 @@
   <link rel="icon" href="aurafy-mark.svg" type="image/svg+xml">
   <link rel="icon" href="aurafy.ico" sizes="any" type="image/x-icon">
   <link rel="apple-touch-icon" sizes="180x180" href="aurafy-apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=04468f63">
+  <link rel="stylesheet" href="styles.css?v=20261204-footer-legal">
   <link rel="canonical" href="https://deepak-c04.github.io/verci-website/privacy.html">
 </head>
 <body class="privacy-page">
@@ -37,7 +37,7 @@
   <main class="privacy-content">
     <p class="eyebrow"><span class="eyebrow-dot"></span> Aurafy / Data & privacy</p>
     <h1>No weird<br><em>stuff.</em></h1>
-    <p class="updated">For the current early access release · Updated November 30, 2026</p>
+    <p class="updated">For the current early access release · Updated December 4, 2026</p>
     <p class="intro">Here's the quick version: what Aurafy reads, when it reaches out to other services, and what stays on your device. Third-party services have their own privacy practices, too.</p>
 
     <h2>The website</h2>
@@ -47,7 +47,10 @@
     <p>Aurafy reads the current track and playback state from your music player after you grant the operating-system permission. Track information is used to display what is playing and look for matching lyrics. When lyrics are not already cached, Aurafy sends the track title, artist, album, and duration to LRCLIB for the lookup. Lyric coverage depends on that community-supplied catalogue. Cached lyrics remain on your device and can be shown offline.</p>
 
     <h2>Artwork, imports, and translations</h2>
-    <p>On Mac, when artwork is not available from the player, Aurafy may look up artwork through Apple’s iTunes Search using the title and artist. Imported LRC or text lyrics and translations are processed and stored locally by the app. Aurafy does not upload those files as part of its normal lyric display.</p>
+    <p>On Mac, when artwork is not available from the player, Aurafy may look up artwork through Apple’s iTunes Search using the title and artist. For Spotify tracks on Mac, Aurafy downloads the cover image from the address the Spotify app provides, so Spotify’s image servers receive that request. Imported LRC or text lyrics and translations are processed and stored locally by the app. Aurafy does not upload those files as part of its normal lyric display.</p>
+
+    <h2>What stays on your computer</h2>
+    <p>To load songs faster and show lyrics offline, Aurafy keeps copies of lyrics and cover images on your computer. On Mac they are in <strong>~/Library/Application Support/VYBE/</strong> (up to 250 lyric files and 250 covers). On Windows, cached lyrics and your saved timing adjustments are in <strong>%LOCALAPPDATA%\Aurafy\</strong>. Anyone who can use your computer account could see from these files which songs you played. To clear them, quit Aurafy and delete that folder; on Windows this also resets your saved timing and Auto Sync choice.</p>
 
     <h2>Optional video on Mac</h2>
     <p>Spotify video mode captures the visible Spotify window to show an estimated crop. The app asks for macOS Screen & System Audio Recording permission. This video capture mode disables audio capture; captured frames are processed in memory and are not saved or uploaded by the app. Spotify layout changes may make the crop inaccurate. Apple Music video is available only if the player exposes a local video file to Aurafy.</p>
@@ -65,7 +68,7 @@
     <p>Feature assistants respond only when you ask. Aurafy uses built-in guidance when an on-device model is unavailable. On eligible Macs, Apple’s Foundation Models service may answer locally when the operating system and Apple Intelligence state allow it. The Windows 11 24H2 build can optionally download a local model; the initial download requires internet and may be large. Aurafy does not operate a cloud service that receives assistant prompts.</p>
 
     <h2>Third-party services</h2>
-    <p>LRCLIB receives track metadata for uncached lyric searches. Apple’s iTunes Search may receive a title and artist for artwork lookup on Mac. Apple MapKit provides map snapshots for fixed public landmarks in the Maps visualizer; Aurafy does not request the user’s location for those snapshots. Optional Windows model setup may retrieve model files from Microsoft’s local AI runtime. These requests are initiated by the app for the described features; the services’ own handling is governed by their respective terms and privacy practices.</p>
+    <p>LRCLIB receives track metadata for uncached lyric searches. Apple’s iTunes Search may receive a title and artist for artwork lookup on Mac. Spotify’s image servers receive requests for Spotify cover images on Mac. Apple MapKit provides map snapshots for fixed public landmarks in the Maps visualizer; Aurafy does not request the user’s location for those snapshots. Optional Windows model setup may retrieve model files from Microsoft’s local AI runtime. These requests are initiated by the app for the described features; the services’ own handling is governed by their respective terms and privacy practices.</p>
 
     <h2>Build status</h2>
     <p>These are early access builds. The app may change, and this page should be updated when its data flows or service providers change. The Mac app is not notarized and Windows packages are unsigned. See each download’s README before opening it.</p>

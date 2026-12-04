@@ -38,3 +38,7 @@ Aurafy early preview # GitHub prerelease assets: five app ZIPs and SHA256SUMS.tx
 The large ZIPs stay in GitHub Releases so the Pages artifact remains small. The repository contains no desktop app source or unpacked build directories; the visualizer examples are the only product screenshots shipped with the site. The app packages are early previews: the Mac app is not notarized and the Windows packages are unsigned.
 
 Before calling Aurafy a production release, replace the preview downloads with signed/notarized releases, verify installation on target Mac and Windows devices, and update the download links and support notes. The website itself makes no analytics, cookie, or third-party font requests. Browsers contact GitHub only when a visitor chooses a release download.
+
+## Copyright
+
+© 2026 Aurafy. All rights reserved. No licence is granted to copy, modify or redistribute this website, the Aurafy apps or their code.
