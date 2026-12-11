@@ -102,8 +102,8 @@ navigation.addEventListener("click", event => {
 // index.html links straight to the GitHub release so downloads work without JavaScript.
 // Local previews inside the verci workspace point the same links at the ZIPs built in ../dist/.
 const releaseBases = [
+  "https://github.com/deepak-c04/verci-website/releases/download/aurafy-preview-2026-12-11-2.2.40-build-96-macos/",
   "https://github.com/deepak-c04/verci-website/releases/download/aurafy-preview-2026-12-02-2.2.22-build-55-windows/",
-  "https://github.com/deepak-c04/verci-website/releases/download/aurafy-preview-2026-11-30-2.2.22-build-54/",
 ];
 const isLocalPreview = location.protocol === "file:" || location.pathname.split("/").includes("website");
 if (isLocalPreview) {

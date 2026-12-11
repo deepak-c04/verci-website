@@ -24,7 +24,10 @@ jobs:
       - name: Check out website source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Check JavaScript syntax
-        run: node --check site.js
+        run: |
+          node --check site.js
+          node --check lyrics-stage-core.mjs
+          node --check lyrics-stage.mjs
       - name: Validate pages and download links
         run: python3 .github/scripts/validate_site.py
       - name: Configure Pages
@@ -32,7 +35,7 @@ jobs:
       - name: Stage static files
         run: |
           mkdir -p _site
-          cp index.html styles.css site.js privacy.html aurafy-mark.svg aurafy.ico aurafy-apple-touch-icon.png og-image.png robots.txt sitemap.xml .nojekyll _site/
+          cp index.html styles.css site.js privacy.html lyrics.html lyrics-stage.css lyrics-stage.mjs lyrics-stage-core.mjs aurafy-mark.svg aurafy.ico aurafy-apple-touch-icon.png og-image.png robots.txt sitemap.xml .nojekyll _site/
           cp -R assets _site/assets
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0

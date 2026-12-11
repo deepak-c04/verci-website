@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#09090d">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src blob:; font-src 'self'; connect-src 'self'; form-action 'none'">
+  <meta name="description" content="Aurafy Web Lyrics is a local full-screen lyrics stage for your own audio, LRC, translation, and artwork files.">
+  <title>Web Lyrics Studio · Aurafy</title>
+  <link rel="icon" href="aurafy-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="lyrics-stage.css?v=20261211-stage">
+  <script type="module" src="lyrics-stage.mjs?v=20261211-stage"></script>
+</head>
+<body data-size="regular" data-contrast="normal" data-backdrop="artwork">
+  <img class="backdrop-image" id="backdrop-image" alt="" aria-hidden="true">
+  <div class="backdrop-wash" aria-hidden="true"></div>
+  <a class="skip-link" href="#lyrics-stage">Skip to lyrics</a>
+
+  <header class="stage-top">
+    <a class="brand" href="index.html" aria-label="Aurafy home">
+      <img src="aurafy-mark.svg" alt="" aria-hidden="true">
+      <span>aurafy<span class="brand-period">.</span></span>
+    </a>
+    <div class="stage-top-actions">
+      <span class="local-status"><span class="status-dot"></span><span id="privacy-status">Files stay on this device</span></span>
+      <button class="quiet-button" id="fullscreen-button" type="button">Full screen</button>
+      <a class="quiet-button" href="index.html">Exit studio</a>
+    </div>
+  </header>
+
+  <main class="stage-layout">
+    <aside class="studio-panel" id="studio-panel" aria-label="Lyrics studio controls">
+      <div class="panel-heading">
+        <div>
+          <h1>Lyrics Studio</h1>
+          <p>Bring your own song, words, and cover.</p>
+        </div>
+        <button class="panel-collapse" id="panel-collapse" type="button" aria-expanded="true" aria-controls="studio-controls" aria-label="Collapse studio controls">−</button>
+      </div>
+      <div class="studio-controls" id="studio-controls">
+        <section class="control-section" aria-labelledby="files-title">
+          <h2 id="files-title">Your files</h2>
+          <label class="file-control">
+            <span>Audio file <small id="audio-name">Choose a song stored on this device</small></span>
+            <input id="audio-file" type="file" accept="audio/*">
+          </label>
+          <label class="file-control">
+            <span>Artwork <small id="artwork-name">One image fills the whole stage</small></span>
+            <input id="artwork-file" type="file" accept="image/*">
+          </label>
+          <label class="file-control">
+            <span>Lyrics file <small id="lyrics-name">Timed LRC or plain TXT</small></span>
+            <input id="lyrics-file" type="file" accept=".lrc,.txt,text/plain">
+          </label>
+          <label class="text-control">
+            <span>Paste or repair lyrics</span>
+            <textarea id="lyrics-input" rows="5" placeholder="[00:12.00] First line&#10;[00:16.50] Next line&#10;&#10;Plain text works too." spellcheck="false"></textarea>
+          </label>
+          <button class="action-button action-primary" id="apply-lyrics" type="button">Apply lyrics</button>
+          <label class="file-control file-control-compact">
+            <span>Translation or transliteration <small id="translation-name">Optional text or LRC, paired by line</small></span>
+            <input id="translation-file" type="file" accept=".lrc,.txt,text/plain">
+          </label>
+          <label class="text-control">
+            <span>Paste paired lines</span>
+            <textarea id="translation-input" rows="3" placeholder="One translated or transliterated line for each original line"></textarea>
+          </label>
+          <button class="action-button" id="apply-translation" type="button">Use paired lines</button>
+        </section>
+
+        <section class="control-section" aria-labelledby="tools-title">
+          <h2 id="tools-title">Make it yours</h2>
+          <label class="text-control">
+            <span>Song title</span>
+            <input id="track-title" type="text" maxlength="120" placeholder="Song title">
+          </label>
+          <label class="text-control">
+            <span>Artist</span>
+            <input id="track-artist" type="text" maxlength="120" placeholder="Artist name">
+          </label>
+          <label class="setting-control">
+            <span>Background</span>
+            <select id="backdrop-choice">
+              <option value="artwork">Artwork · full-screen</option>
+              <option value="aurafy">Aurafy violet</option>
+            </select>
+          </label>
+          <label class="setting-control">
+            <span>Lyric size</span>
+            <select id="size-choice">
+              <option value="regular">Regular</option>
+              <option value="large">Large</option>
+              <option value="largest">Extra large</option>
+            </select>
+          </label>
+          <label class="setting-control">
+            <span>Contrast</span>
+            <select id="contrast-choice">
+              <option value="normal">Artwork-aware</option>
+              <option value="high">High contrast</option>
+            </select>
+          </label>
+          <label class="check-control">
+            <input id="reduced-motion" type="checkbox">
+            <span>Reduce motion</span>
+          </label>
+        </section>
+
+        <details class="advanced-tools">
+          <summary>Sync, practice, and export</summary>
+          <div class="advanced-content">
+            <label class="range-control">
+              <span>Shift all lyrics <output id="offset-value">0.0 s</output></span>
+              <input id="offset-slider" type="range" min="-5" max="5" step="0.1" value="0">
+            </label>
+            <div class="button-row">
+              <button class="action-button" id="nudge-earlier" type="button">Current line −0.1 s</button>
+              <button class="action-button" id="nudge-later" type="button">Current line +0.1 s</button>
+            </div>
+            <button class="action-button" id="set-line-now" type="button">Set current line to playhead</button>
+            <button class="action-button" id="practice-toggle" type="button" aria-pressed="false">Start recall practice</button>
+            <button class="action-button" id="reveal-line" type="button" disabled>Reveal current line</button>
+            <button class="action-button" id="export-lrc" type="button" disabled>Export corrected LRC</button>
+            <button class="action-button" id="share-card" type="button" disabled>Download listening card</button>
+            <p class="fine-print">The listening card contains artwork and song details, not lyric text. This browser stage does not connect to Spotify or upload your files.</p>
+          </div>
+        </details>
+
+        <details class="library-tools">
+          <summary>Recent lyric sessions <span id="recent-count">0</span></summary>
+          <div class="recent-list" id="recent-list">
+            <p class="empty-copy">Imported lyrics can be reopened on this browser. Choose the audio file again to resume playback sync.</p>
+          </div>
+        </details>
+
+        <p class="panel-footnote" id="status-message" role="status" aria-live="polite">Choose an audio file and timed LRC to start. Nothing is uploaded.</p>
+      </div>
+    </aside>
+
+    <section class="lyrics-stage" id="lyrics-stage" aria-label="Full-screen lyrics stage">
+      <div class="track-label">
+        <span class="track-art-mark" aria-hidden="true">A</span>
+        <div>
+          <strong id="stage-title">Your song, full screen.</strong>
+          <span id="stage-artist">Choose a local audio file to begin</span>
+        </div>
+      </div>
+      <div class="lyrics-stack" id="lyrics-stack" aria-live="polite" aria-atomic="true">
+        <p class="lyric-neighbor" id="lyric-before"></p>
+        <p class="lyric-current" id="lyric-current">Pick your song. Drop in the words.</p>
+        <p class="lyric-translation" id="lyric-translation" hidden></p>
+        <p class="lyric-neighbor" id="lyric-after">Your artwork will fill the screen.</p>
+      </div>
+      <p class="stage-hint" id="stage-hint">Local browser mode · import your own files</p>
+      <ol class="cue-list" id="cue-list" aria-label="Lyric timing cues" hidden></ol>
+      <audio id="audio-player" preload="metadata"></audio>
+    </section>
+  </main>
+
+  <footer class="transport" aria-label="Local song playback controls">
+    <button class="transport-button" id="play-button" type="button" aria-label="Play local song" disabled>Play</button>
+    <button class="transport-button secondary" id="previous-line" type="button" disabled>Previous line</button>
+    <button class="transport-button secondary" id="next-line" type="button" disabled>Next line</button>
+    <div class="timeline">
+      <span id="current-time">0:00</span>
+      <input id="seek-slider" type="range" min="0" max="0" step="0.1" value="0" aria-label="Song position" disabled>
+      <span id="duration-time">0:00</span>
+    </div>
+    <button class="transport-button secondary" id="show-cues" type="button" aria-pressed="false" disabled>Show cues</button>
+  </footer>
+</body>
+</html>

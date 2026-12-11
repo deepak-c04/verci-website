@@ -76,6 +76,9 @@ def audit_page(path: Path) -> PageAudit:
         "connect-src": {"'self'"},
         "form-action": {"'none'"},
     }
+    if filename == "lyrics.html":
+        expected_csp["img-src"].add("blob:")
+        expected_csp["media-src"] = {"blob:"}
     actual_csp: dict[str, set[str]] = {}
     if len(audit.csp_policies) == 1:
         for directive in audit.csp_policies[0].split(";"):
