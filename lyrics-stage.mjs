@@ -20,6 +20,15 @@ let artworkURL = "";
 let artworkData = "";
 let recentSessions = readJSON(recentStorageKey, []);
 let savedSettings = readJSON(settingsStorageKey, {});
+let seekPreview = null;
+let pendingResume = null;
+let workspaceTab = "read";
+let workspaceIndex = -1;
+let workspaceKey = "aurafy.webLyrics.workspace.v1";
+let workspaceData = readJSON(workspaceKey, { profiles: {}, favorites: [], notes: {} });
+workspaceData.profiles ||= {};
+workspaceData.favorites ||= [];
+workspaceData.notes ||= {};
 
 function readJSON(key, fallback) {
   try {
@@ -40,6 +49,7 @@ function rememberSettings() {
     backdrop: $("body").dataset.backdrop,
     size: $("body").dataset.size,
     contrast: $("body").dataset.contrast,
+    spacing: $("body").dataset.spacing || "normal",
     reduceMotion: $("#reduced-motion").checked,
   };
   try { localStorage.setItem(settingsStorageKey, JSON.stringify(savedSettings)); } catch {}
@@ -49,6 +59,7 @@ function applySettings() {
   $("body").dataset.backdrop = savedSettings.backdrop || "artwork";
   $("body").dataset.size = savedSettings.size || "regular";
   $("body").dataset.contrast = savedSettings.contrast || "normal";
+  $("body").dataset.spacing = savedSettings.spacing || "normal";
   $("#backdrop-choice").value = $("body").dataset.backdrop;
   $("#size-choice").value = $("body").dataset.size;
   $("#contrast-choice").value = $("body").dataset.contrast;
@@ -62,7 +73,7 @@ function filenameTitle(file) {
 
 function currentDisplayIndex() {
   if (!lyrics.length) return -1;
-  const index = lineIndexAt(lyrics, Math.max(0, audio.currentTime - shiftSeconds));
+  const index = lineIndexAt(lyrics, Math.max(0, (seekPreview ?? audio.currentTime) - shiftSeconds));
   return index >= 0 ? index : 0;
 }
 
@@ -82,8 +93,8 @@ function updateStage() {
   $("#play-button").disabled = !audio.src;
   $("#seek-slider").disabled = !audio.src;
   $("#seek-slider").max = Number.isFinite(audio.duration) ? String(audio.duration) : "0";
-  $("#seek-slider").value = Number.isFinite(audio.currentTime) ? String(audio.currentTime) : "0";
-  $("#current-time").textContent = formatClock(audio.currentTime || 0);
+  $("#seek-slider").value = Number.isFinite(seekPreview ?? audio.currentTime) ? String(seekPreview ?? audio.currentTime) : "0";
+  $("#current-time").textContent = formatClock(seekPreview ?? audio.currentTime ?? 0);
   $("#duration-time").textContent = formatClock(audio.duration || 0);
   $("#play-button").textContent = audio.paused ? "Play" : "Pause";
   $("#play-button").setAttribute("aria-label", audio.paused ? "Play local song" : "Pause local song");
@@ -267,6 +278,7 @@ async function saveRecentSession() {
     rawTranslation: translationInput.value,
     artwork: artData,
     shift: shiftSeconds,
+    position: pendingResume ?? (Number.isFinite(audio.currentTime) ? audio.currentTime : 0),
     savedAt: Date.now(),
   };
   recentSessions = [session, ...recentSessions.filter(item => item.id !== session.id)].slice(0, 8);
@@ -313,6 +325,12 @@ function renderRecentSessions() {
 }
 
 function restoreSession(session) {
+  audio.pause();
+  audio.removeAttribute("src");
+  audio.load();
+  if (audioURL) URL.revokeObjectURL(audioURL);
+  audioURL = "";
+  pendingResume = Number.isFinite(session.position) ? Math.max(0, session.position) : null;
   $("#track-title").value = session.title;
   $("#track-artist").value = session.artist || "";
   shiftSeconds = Number(session.shift) || 0;
@@ -328,7 +346,7 @@ function restoreSession(session) {
     backdropImage.hidden = false;
   }
   setLyrics(session.rawLyrics || "");
-  writeStatus("Lyrics and artwork reopened from this browser. Choose the audio file again to sync playback.", "success");
+  writeStatus("Lyrics and artwork reopened. Choose the matching audio file to restore the saved position.", "success");
 }
 
 function moveLine(by) {
@@ -338,6 +356,208 @@ function moveLine(by) {
   else currentIndex = target;
   updateStage();
 }
+
+function saveWorkspace() {
+  try { localStorage.setItem(workspaceKey, JSON.stringify(workspaceData)); }
+  catch { $("#workspace-status").textContent = "Local storage is full. Export your lyrics to keep a copy."; }
+}
+
+function sessionID() {
+  return $("#track-title").value.trim().toLowerCase() + "|" + $("#track-artist").value.trim().toLowerCase();
+}
+
+function makeNode(tag, text, parent) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (parent) parent.append(node);
+  return node;
+}
+
+function workspaceButton(parent, label, action) {
+  const button = makeNode("button", label, parent);
+  button.type = "button";
+  button.addEventListener("click", action);
+  return button;
+}
+
+function renderWorkspace() {
+  const list = $("#workspace-lines");
+  const detail = $("#workspace-detail");
+  list.replaceChildren();
+  detail.replaceChildren();
+  $("#workspace-status").textContent = "";
+  document.querySelectorAll("[data-workspace-tab]").forEach(button =>
+    button.setAttribute("aria-pressed", String(button.dataset.workspaceTab === workspaceTab)));
+  if (workspaceTab === "library") {
+    renderWorkspaceLibrary(list, detail);
+    return;
+  }
+  if (!lyrics.length) {
+    makeNode("p", "Import or paste lyrics first.", detail);
+    return;
+  }
+  if (workspaceIndex < 0 || workspaceIndex >= lyrics.length)
+    workspaceIndex = Math.max(0, currentDisplayIndex());
+  lyrics.forEach((line, index) => {
+    const button = workspaceButton(list, (index + 1) + ". " + line.text, () => {
+      workspaceIndex = index;
+      renderWorkspace();
+    });
+    button.setAttribute("aria-current", String(index === workspaceIndex));
+  });
+  const line = lyrics[workspaceIndex];
+  makeNode("h3", "Line " + (workspaceIndex + 1), detail);
+  makeNode("p", line.text, detail);
+  if (workspaceTab === "repair") {
+    const label = makeNode("label", "Lyric text", detail);
+    const input = makeNode("textarea", "", label);
+    input.rows = 3;
+    input.value = line.text;
+    const timeLabel = makeNode("label", "Cue time in seconds", detail);
+    const time = makeNode("input", "", timeLabel);
+    time.type = "number"; time.min = "0"; time.step = "0.01"; time.value = String(line.time);
+    workspaceButton(detail, "Save line", () => {
+      const value = Number(time.value);
+      const text = input.value.trim();
+      if (!text || !Number.isFinite(value) || value < 0 ||
+          value < (lyrics[workspaceIndex - 1]?.time ?? 0) ||
+          value > (lyrics[workspaceIndex + 1]?.time ?? Infinity)) {
+        $("#workspace-status").textContent = "Enter text and a time between the surrounding cues.";
+        return;
+      }
+      lyrics[workspaceIndex] = { ...line, text, time: value, estimated: false };
+      lyricsInput.value = formatLRC(lyrics);
+      renderCueList(); updateStage(); saveRecentSession(); renderWorkspace();
+      $("#workspace-status").textContent = "Line saved locally.";
+    });
+  } else if (workspaceTab === "study") {
+    const key = sessionID() + "|" + workspaceIndex + "|" + line.text;
+    const note = workspaceData.notes[key] || {};
+    const label = makeNode("label", "Word or phrase", detail);
+    const word = makeNode("input", "", label);
+    word.value = note.word || "";
+    const words = makeNode("div", "", detail);
+    words.className = "workspace-actions";
+    line.text.split(/\s+/).filter(Boolean).forEach(token => workspaceButton(words, token, () => { word.value = token; }));
+    const meaningLabel = makeNode("label", "Meaning or study note", detail);
+    const meaning = makeNode("textarea", "", meaningLabel);
+    meaning.value = note.meaning || "";
+    workspaceButton(detail, "Hear word", () => {
+      const voice = window.speechSynthesis?.getVoices().find(v => v.localService);
+      if (!voice || !word.value.trim()) {
+        $("#workspace-status").textContent = "A local speech voice is unavailable or no word is selected.";
+        return;
+      }
+      const speech = new SpeechSynthesisUtterance(word.value);
+      speech.voice = voice;
+      window.speechSynthesis.speak(speech);
+    });
+    workspaceButton(detail, "Save study note", () => {
+      workspaceData.notes[key] = { word: word.value, meaning: meaning.value, reviewed: true };
+      saveWorkspace();
+      $("#workspace-status").textContent = "Study note saved on this device.";
+    });
+  } else if (workspaceTab === "look") {
+    renderWorkspaceProfiles(detail);
+  } else {
+    const next = lyrics[workspaceIndex + 1];
+    if (next) makeNode("p", "Next · " + next.text, detail);
+    workspaceButton(detail, "Go to this line", () => {
+      if (audio.src) audio.currentTime = Math.max(0, line.time + shiftSeconds);
+      else currentIndex = workspaceIndex;
+      updateStage(); $("#workspace-dialog").close();
+    });
+  }
+}
+
+function renderWorkspaceProfiles(detail) {
+  const snapshot = () => ({
+    backdrop: $("#backdrop-choice").value, size: $("#size-choice").value,
+    contrast: $("#contrast-choice").value, reduceMotion: $("#reduced-motion").checked,
+    spacing: document.body.dataset.spacing || "normal"
+  });
+  const apply = profile => {
+    if (!profile) return;
+    for (const [selector, value] of [["#backdrop-choice", profile.backdrop], ["#size-choice", profile.size],
+      ["#contrast-choice", profile.contrast]]) {
+      if (value) { $(selector).value = value; $(selector).dispatchEvent(new Event("change")); }
+    }
+    $("#reduced-motion").checked = Boolean(profile.reduceMotion);
+    $("#reduced-motion").dispatchEvent(new Event("change"));
+    document.body.dataset.spacing = profile.spacing || "normal";
+    rememberSettings();
+  };
+  const spacing = makeNode("select", "", makeNode("label", "Line spacing", detail));
+  for (const value of ["normal", "relaxed"]) {
+    const option = makeNode("option", value, spacing); option.value = value;
+  }
+  spacing.value = document.body.dataset.spacing || "normal";
+  spacing.addEventListener("change", () => { document.body.dataset.spacing = spacing.value; rememberSettings(); });
+  Object.keys(workspaceData.profiles).forEach(name => workspaceButton(detail, "Apply · " + name, () => apply(workspaceData.profiles[name])));
+  const name = makeNode("input", "", makeNode("label", "Profile name", detail));
+  workspaceButton(detail, "Save reading profile", () => {
+    const key = name.value.trim().slice(0, 40);
+    if (!key || ["__proto__", "constructor", "prototype"].includes(key)) return;
+    workspaceData.profiles[key] = snapshot(); saveWorkspace(); renderWorkspace();
+  });
+}
+
+function renderWorkspaceLibrary(list, detail) {
+  const artist = makeNode("input", "", makeNode("label", "Filter by artist", detail));
+  const language = makeNode("input", "", makeNode("label", "Filter by language tag", detail));
+  const favorite = makeNode("input", "", makeNode("label", "Favorites only", detail));
+  favorite.type = "checkbox";
+  const progress = makeNode("select", "", makeNode("label", "Study progress", detail));
+  for (const value of ["All", "Studied", "Not studied"]) {
+    const option = makeNode("option", value, progress); option.value = value;
+  }
+  const draw = () => {
+    list.replaceChildren();
+    recentSessions.filter(session => {
+      const studied = Object.keys(workspaceData.notes).some(key => key.startsWith(session.id + "|"));
+      return (progress.value === "All" || (progress.value === "Studied") === studied) &&
+      (!artist.value || session.artist?.toLowerCase().includes(artist.value.toLowerCase())) &&
+      (!language.value || (workspaceData.languages?.[session.id] || "").toLowerCase().includes(language.value.toLowerCase())) &&
+      (!favorite.checked || workspaceData.favorites.includes(session.id));
+    }).forEach(session => {
+      workspaceButton(list, session.title + " · " + (session.artist || "Unknown artist"), () => {
+        restoreSession(session); $("#workspace-dialog").close();
+      });
+    });
+  };
+  [artist, language, favorite, progress].forEach(input => input.addEventListener("input", draw));
+  const id = sessionID();
+  if (lyrics.length && id !== "|") {
+    workspaceButton(detail, workspaceData.favorites.includes(id) ? "Remove current song from favorites" : "Favorite current song", () => {
+      workspaceData.favorites = workspaceData.favorites.includes(id)
+        ? workspaceData.favorites.filter(value => value !== id) : [...workspaceData.favorites, id];
+      saveWorkspace(); renderWorkspace();
+    });
+    const tag = makeNode("input", "", makeNode("label", "Current song language tag", detail));
+    tag.value = workspaceData.languages?.[id] || "";
+    workspaceButton(detail, "Save language tag", () => {
+      workspaceData.languages ||= {}; workspaceData.languages[id] = tag.value.trim().slice(0, 40);
+      saveWorkspace(); draw();
+    });
+  }
+  draw();
+}
+
+$("#workspace-button").addEventListener("click", () => {
+  workspaceIndex = Math.max(0, currentDisplayIndex());
+  renderWorkspace(); $("#workspace-dialog").showModal();
+});
+$("#workspace-close").addEventListener("click", () => $("#workspace-dialog").close());
+document.querySelectorAll("[data-workspace-tab]").forEach(button => button.addEventListener("click", () => {
+  workspaceTab = button.dataset.workspaceTab; workspaceData.tab = workspaceTab; saveWorkspace(); renderWorkspace();
+}));
+if (["read", "repair", "study", "look", "library"].includes(workspaceData.tab)) workspaceTab = workspaceData.tab;
+$("#mini-button").addEventListener("click", event => {
+  const enabled = document.body.dataset.mini !== "true";
+  document.body.dataset.mini = String(enabled);
+  event.currentTarget.setAttribute("aria-pressed", String(enabled));
+  event.currentTarget.textContent = enabled ? "Exit mini" : "Mini view";
+});
 
 function exportLRC() {
   const text = formatLRC(lyrics, shiftSeconds);
@@ -479,11 +699,20 @@ $("#play-button").addEventListener("click", async () => {
   updateStage();
 });
 $("#seek-slider").addEventListener("input", event => {
-  audio.currentTime = Number(event.target.value);
+  seekPreview = Number(event.target.value);
+  updateStage();
+});
+$("#seek-slider").addEventListener("change", () => {
+  if (seekPreview !== null && audio.src) audio.currentTime = seekPreview;
+  seekPreview = null;
   updateStage();
 });
 audio.addEventListener("timeupdate", updateStage);
 audio.addEventListener("loadedmetadata", () => {
+  if (pendingResume !== null && Number.isFinite(audio.duration)) {
+    audio.currentTime = Math.min(pendingResume, audio.duration);
+    pendingResume = null;
+  }
   if (lyrics.length && lyrics.some(line => line.estimated)) {
     lyrics = assignEstimatedTimes(parseLyrics(lyricsInput.value), audio.duration);
     renderCueList();
@@ -492,7 +721,7 @@ audio.addEventListener("loadedmetadata", () => {
   saveRecentSession();
 });
 audio.addEventListener("play", updateStage);
-audio.addEventListener("pause", updateStage);
+audio.addEventListener("pause", () => { updateStage(); saveRecentSession(); });
 audio.addEventListener("ended", updateStage);
 $("#previous-line").addEventListener("click", () => moveLine(-1));
 $("#next-line").addEventListener("click", () => moveLine(1));
@@ -599,6 +828,7 @@ if (window.matchMedia("(max-width: 720px)").matches) {
 }
 
 window.addEventListener("pagehide", () => {
+  saveRecentSession();
   if (audioURL) URL.revokeObjectURL(audioURL);
   if (artworkURL) URL.revokeObjectURL(artworkURL);
 });

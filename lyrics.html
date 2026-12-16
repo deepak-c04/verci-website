@@ -9,8 +9,8 @@
   <meta name="description" content="Aurafy Web Lyrics is a local full-screen lyrics stage for your own audio, LRC, translation, and artwork files.">
   <title>Web Lyrics Studio · Aurafy</title>
   <link rel="icon" href="aurafy-mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="lyrics-stage.css?v=20261211-stage">
-  <script type="module" src="lyrics-stage.mjs?v=20261211-stage"></script>
+  <link rel="stylesheet" href="lyrics-stage.css?v=20261216-workspace">
+  <script type="module" src="lyrics-stage.mjs?v=20261216-workspace"></script>
 </head>
 <body data-size="regular" data-contrast="normal" data-backdrop="artwork">
   <img class="backdrop-image" id="backdrop-image" alt="" aria-hidden="true">
@@ -25,6 +25,8 @@
     <div class="stage-top-actions">
       <span class="local-status"><span class="status-dot"></span><span id="privacy-status">Files stay on this device</span></span>
       <button class="quiet-button" id="fullscreen-button" type="button">Full screen</button>
+      <button class="quiet-button" id="workspace-button" type="button">Workspace</button>
+      <button class="quiet-button" id="mini-button" type="button" aria-pressed="false">Mini view</button>
       <a class="quiet-button" href="index.html">Exit studio</a>
     </div>
   </header>
@@ -169,5 +171,23 @@
     </div>
     <button class="transport-button secondary" id="show-cues" type="button" aria-pressed="false" disabled>Show cues</button>
   </footer>
+  <dialog id="workspace-dialog" aria-labelledby="workspace-title">
+    <div class="workspace-head">
+      <div><p class="workspace-kicker">AURAFY / LYRICS</p><h2 id="workspace-title">Lyrics Workspace</h2></div>
+      <button class="quiet-button" id="workspace-close" type="button">Close</button>
+    </div>
+    <div class="workspace-tabs" role="group" aria-label="Workspace view">
+      <button type="button" data-workspace-tab="read">Read</button>
+      <button type="button" data-workspace-tab="repair">Repair</button>
+      <button type="button" data-workspace-tab="study">Study</button>
+      <button type="button" data-workspace-tab="look">Look</button>
+      <button type="button" data-workspace-tab="library">Library</button>
+    </div>
+    <div class="workspace-grid">
+      <div id="workspace-lines" class="workspace-lines" aria-label="Lyric lines"></div>
+      <section id="workspace-detail" class="workspace-detail"></section>
+    </div>
+    <p id="workspace-status" role="status" class="fine-print"></p>
+  </dialog>
 </body>
 </html>

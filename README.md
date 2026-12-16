@@ -1,6 +1,6 @@
 # Aurafy website preview
 
-This is a self-contained, dependency-free static site. The current Mac early preview is Aurafy 2.2.40 build 96 (tag `aurafy-preview-2026-12-11-2.2.40-build-96-macos`). The Windows ZIPs remain Aurafy 2.2.22 build 55 (tag `aurafy-preview-2026-12-02-2.2.22-build-55-windows`). The GitHub Pages workflow validates the pages, JavaScript, and release assets before deploying. App ZIPs stay attached to GitHub Releases.
+This is a self-contained, dependency-free static site. The current early preview is Mac 2.2.51 build 108 and Windows 2.2.23 build 56, under tag `aurafy-preview-2026-12-16-mac251-win223`. The GitHub Pages workflow validates pages, JavaScript and release assets before deploying. App ZIPs stay attached to GitHub Releases.
 
 ## Preview locally
 
@@ -36,7 +36,7 @@ verci-website/       # public repository; contains only this website and its Pag
   robots.txt
   sitemap.xml
   .github/workflows/pages.yml
-Aurafy early preview # GitHub prerelease assets: Mac build 96 and Windows build 55 ZIPs
+Aurafy early preview # GitHub prerelease assets: Mac build 108 and Windows build 56 ZIPs
 ```
 
 The large ZIPs stay in GitHub Releases so the Pages artifact remains small. The repository contains no desktop app source or unpacked build directories; the visualizer examples are the only product screenshots shipped with the site. The app packages are early previews: the Mac app is not notarized and the Windows packages are unsigned.

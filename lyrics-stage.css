@@ -179,3 +179,40 @@ body[data-contrast="high"] .lyric-current { color: #fff; text-shadow: 0 2px 5px 
   .transport-button { padding-inline: 6px; }
   #show-cues { font-size: 9px; }
 }
+/* Workspace stays inside the local studio and adapts to narrow screens. */
+#workspace-dialog {
+  width: min(860px, calc(100vw - 24px)); max-height: min(740px, calc(100dvh - 24px));
+  padding: 22px; color: var(--ink); background: #15121f; border: 1px solid var(--line);
+  border-radius: 20px; box-shadow: 0 22px 80px #0009; overflow: auto;
+}
+#workspace-dialog::backdrop { background: #090710a8; }
+.workspace-head, .workspace-tabs, .workspace-actions { display: flex; align-items: center; gap: 10px; }
+.workspace-head { justify-content: space-between; }
+.workspace-head h2, .workspace-kicker { margin: 0; }
+.workspace-kicker { color: var(--violet); font-size: 11px; letter-spacing: .14em; font-weight: 750; }
+.workspace-tabs { margin: 16px 0; flex-wrap: wrap; }
+.workspace-tabs button, .workspace-lines button, .workspace-detail button {
+  border: 1px solid var(--line); border-radius: 9px; padding: 8px 12px; background: #252033;
+}
+.workspace-tabs button[aria-pressed="true"], .workspace-lines button[aria-current="true"] {
+  border-color: var(--violet); background: #393052;
+}
+.workspace-grid { display: grid; grid-template-columns: minmax(160px, 1fr) minmax(220px, 1.25fr); gap: 16px; }
+.workspace-lines { max-height: 44vh; overflow: auto; display: grid; align-content: start; gap: 5px; }
+.workspace-lines button { text-align: left; }
+.workspace-detail { min-width: 0; display: grid; align-content: start; gap: 10px; }
+.workspace-detail input, .workspace-detail textarea, .workspace-detail select {
+  width: 100%; padding: 8px; color: var(--ink); background: #211c2d; border: 1px solid var(--line); border-radius: 8px;
+}
+.workspace-detail label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+.workspace-actions { flex-wrap: wrap; }
+body[data-mini="true"] .studio-panel { display: none; }
+body[data-mini="true"] .stage-layout { grid-template-columns: 1fr; }
+body[data-mini="true"] .lyrics-stack { max-width: 740px; margin-inline: auto; }
+body[data-mini="true"] .lyric-current { font-size: clamp(24px, 4vw, 58px); }
+body[data-spacing="relaxed"] .lyrics-stack { line-height: 1.65; }
+@media (max-width: 600px) {
+  .workspace-grid { grid-template-columns: 1fr; }
+  .workspace-lines { max-height: 22vh; }
+  .stage-top-actions .local-status { display: none; }
+}
